@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
 import ShopByAge from './pages/ShopByAge';
 import GenderGifts from './pages/GenderGifts';
@@ -11,8 +11,9 @@ import AdminDashboard from './admin/AdminDashboard';
 import AddProduct from './admin/AddProduct';
 import ProductList from './admin/ProductList';
 
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { ProductsContext } from './context/ProductsContext';
+import { BranchContext } from './context/BranchContext';
 
 // Branch check plus loading/error states for pages that show products
 function CatalogPage({ children }) {
@@ -25,10 +26,30 @@ function CatalogPage({ children }) {
   return <BranchGuard>{content}</BranchGuard>;
 }
 
+// Keep "?branch=" in the address bar in step with the chosen branch, so any page link
+// copied and sent to a customer opens straight on that branch
+function useBranchInUrl(isAdmin) {
+  const { selectedBranch } = useContext(BranchContext);
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAdmin) return;
+    const params = new URLSearchParams(search);
+    if ((params.get('branch') || null) === (selectedBranch || null)) return;
+
+    if (selectedBranch) params.set('branch', selectedBranch);
+    else params.delete('branch');
+    const query = params.toString();
+    navigate({ pathname, search: query ? `?${query}` : '', hash }, { replace: true });
+  }, [isAdmin, selectedBranch, pathname, search, hash, navigate]);
+}
+
 function AppRoutes() {
   const { products } = useContext(ProductsContext);
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
+  useBranchInUrl(isAdmin);
 
   return (
     <>

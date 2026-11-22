@@ -9,11 +9,26 @@ export const WHATSAPP_NUMBERS = {
 };
 
 
+export const BRANCH_NAMES = ['Lekki', 'Ikoyi'];
+
+// "?branch=lekki" -> "Lekki"; anything else -> null
+export const parseBranch = (value) =>
+  BRANCH_NAMES.find((b) => b.toLowerCase() === String(value || '').trim().toLowerCase()) || null;
+
+// A shared link like /shop-by-age/0?branch=Lekki carries its branch, so customers skip the popup.
+// Otherwise use the saved branch, so a page refresh (e.g. on /shop-by-age/3) stays on the same page.
+const getInitialBranch = () => {
+  const fromLink = parseBranch(new URLSearchParams(window.location.search).get('branch'));
+  if (fromLink) {
+    sessionStorage.setItem('selectedBranch', fromLink);
+    return fromLink;
+  }
+  return parseBranch(sessionStorage.getItem('selectedBranch'));
+};
+
 export const BranchProvider = ({ children }) => {
-  // Read the saved branch on the first render so a page refresh (e.g. on /shop-by-age/3)
-  // stays on the same page instead of being redirected home by BranchGuard
-  const [selectedBranch, setSelectedBranch] = useState(() => sessionStorage.getItem('selectedBranch'));
-  const [showModal, setShowModal] = useState(() => !sessionStorage.getItem('selectedBranch'));
+  const [selectedBranch, setSelectedBranch] = useState(getInitialBranch);
+  const [showModal, setShowModal] = useState(() => !selectedBranch);
 
   useEffect(() => {
   const urlParams = new URLSearchParams(window.location.search);
