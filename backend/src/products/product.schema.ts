@@ -15,7 +15,8 @@ export const AGE_GROUPS = [
   '9-16',
   'adult',
 ] as const;
-export const GENDERS = ['boys', 'girls'] as const;
+// 'all' shows the product in both the Boys and the Girls sections
+export const GENDERS = ['all', 'boys', 'girls'] as const;
 
 export type Branch = (typeof BRANCHES)[number];
 

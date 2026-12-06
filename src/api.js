@@ -23,6 +23,13 @@ export const AGE_GROUPS = [
 export const findAgeGroup = (key) => AGE_GROUPS.find((a) => a.key === key);
 
 export const GENDERS = ['boys', 'girls'];
+// Choices in the admin form; 'all' shows the product in both the Boys and the Girls sections
+export const GENDER_OPTIONS = [
+  { value: 'all', label: 'All (Boys & Girls)' },
+  { value: 'boys', label: 'Boys' },
+  { value: 'girls', label: 'Girls' },
+];
+export const genderLabel = (value) => GENDER_OPTIONS.find((g) => g.value === value)?.label || value;
 
 const TOKEN_KEY = 'adminToken';
 
@@ -88,7 +95,8 @@ export const groupProducts = (products) => {
   const genderGroups = Object.fromEntries(GENDERS.map((g) => [g, []]));
   for (const product of products) {
     for (const age of product.ageGroups || []) ageGroups[age]?.push(product);
-    if (product.gender) genderGroups[product.gender]?.push(product);
+    if (product.gender === 'all') GENDERS.forEach((g) => genderGroups[g].push(product));
+    else if (product.gender) genderGroups[product.gender]?.push(product);
   }
   return { ageGroups, genderGroups };
 };

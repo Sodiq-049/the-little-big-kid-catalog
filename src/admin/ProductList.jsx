@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { deleteProduct, fetchProducts, findAgeGroup, imgSrc, updateProduct } from '../api';
+import { deleteProduct, fetchProducts, findAgeGroup, genderLabel, imgSrc, updateProduct } from '../api';
 import ProductForm from './ProductForm';
 
 const EDITABLE_FIELDS = ['name', 'price', 'wrappingPrice', 'img', 'url', 'branch', 'ageGroups', 'gender'];
@@ -89,7 +89,7 @@ function ProductList() {
                 {(p.ageGroups || []).map((age) => (
                   <span key={age} className="tag">{findAgeGroup(age)?.label ?? age}</span>
                 ))}
-                {p.gender && <span className="tag">{p.gender === 'boys' ? 'Boys' : 'Girls'}</span>}
+                {p.gender && <span className="tag">{genderLabel(p.gender)}</span>}
               </div>
             </div>
             <div className="product-actions">

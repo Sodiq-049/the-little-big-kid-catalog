@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AGE_GROUPS, BRANCHES, GENDERS, imgSrc, uploadImage } from '../api';
+import { AGE_GROUPS, BRANCHES, GENDER_OPTIONS, imgSrc, uploadImage } from '../api';
 import resizeImage from './resizeImage';
 
 const emptyProduct = {
@@ -132,8 +132,8 @@ function ProductForm({ initial, submitLabel, submittingLabel, onSubmit, onApiErr
           <label htmlFor="pf-gender">Shop by Gender <span className="optional">(optional)</span></label>
           <select id="pf-gender" value={values.gender} onChange={setField('gender')}>
             <option value="">Not in Shop by Gender</option>
-            {GENDERS.map((g) => (
-              <option key={g} value={g}>{g === 'boys' ? 'Boys' : 'Girls'}</option>
+            {GENDER_OPTIONS.map((g) => (
+              <option key={g.value} value={g.value}>{g.label}</option>
             ))}
           </select>
         </div>
